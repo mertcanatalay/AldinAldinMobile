@@ -1,0 +1,167 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { errorMessage } from '@/api/client';
+import { useProduct, useReviews } from '@/api/queries';
+import { FavoriteButton } from '@/components/product/FavoriteButton';
+import { ProductImage } from '@/components/product/ProductImage';
+import { Badge, Button, Card, Divider, EmptyState, ErrorState, Icon, IconButton, Loading, QuantityStepper, Text } from '@/components/ui';
+import { formatDate, formatPrice } from '@/lib/format';
+import { toast } from '@/lib/toast';
+import { useCartStore } from '@/store/cart';
+import { radius, spacing, useTheme } from '@/theme';
+
+export default function ProductDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const product = useProduct(id);
+  const reviews = useReviews(id);
+  const add = useCartStore((s) => s.add);
+  const [quantity, setQuantity] = useState(1);
+  const [color, setColor] = useState<string>();
+
+  if (product.isLoading) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}><Loading /></SafeAreaView>;
+  if (product.isError || !product.data)
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+        <IconButton icon="arrow-back" accessibilityLabel="Geri" variant="plain" onPress={() => router.back()} style={{ margin: spacing.md }} />
+        {product.isError ? <ErrorState message={errorMessage(product.error)} onRetry={() => void product.refetch()} /> : <EmptyState icon="inventory-2" title="Ürün bulunamadı" />}
+      </SafeAreaView>
+    );
+
+  const p = product.data;
+  const selectedColor = color ?? p.colors[0]?.name;
+  const outOfStock = p.stock <= 0;
+  const discount = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+
+  const addToCart = () => {
+    add({ id: p.id, name: p.name, price: p.price, image: p.image, stock: p.stock, freeShipping: p.freeShipping }, quantity, selectedColor);
+    toast.success('Sepete eklendi', `${quantity} adet ${p.name}`);
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.surface }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
+        {/* Görsel + üst butonlar */}
+        <View>
+          <ProductImage uri={p.image} rounded={0} style={{ width: '100%', aspectRatio: 1 }} accessibilityLabel={p.name} />
+          <View style={{ position: 'absolute', top: insets.top + spacing.sm, left: spacing.page, right: spacing.page, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <IconButton icon="arrow-back" accessibilityLabel="Geri" onPress={() => router.back()} />
+            <FavoriteButton product={p} size={40} />
+          </View>
+          <View style={{ position: 'absolute', left: spacing.page, bottom: spacing.md, flexDirection: 'row', gap: spacing.sm }}>
+            {p.shipsToday && <Badge label="Yarın Kargoda" tone="primary" icon="local-shipping" />}
+            {discount > 0 && <Badge label={`%${discount} İndirim`} tone="accent" />}
+          </View>
+        </View>
+
+        <View style={{ padding: spacing.page, gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' }}>
+            <Text variant="labelMd" color="onSurfaceVariant">{p.category} · {p.brand}</Text>
+            {p.reviewCount > 0 && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, marginLeft: 'auto' }}>
+                <Icon name="star" size={16} color="secondaryContainer" />
+                <Text variant="labelMd" tabular>{p.rating.toFixed(1)}</Text>
+                <Text variant="bodySm" color="onSurfaceVariant" tabular>({p.reviewCount} değerlendirme)</Text>
+              </View>
+            )}
+          </View>
+          <Text variant="headlineMd">{p.name}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
+            <Text variant="headlineMd" color="primary" tabular>{formatPrice(p.price)}</Text>
+            {discount > 0 && <Text variant="bodyLg" color="outline" tabular style={{ textDecorationLine: 'line-through' }}>{formatPrice(p.oldPrice!)}</Text>}
+          </View>
+          {p.freeShipping && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+              <Icon name="local-shipping" size={18} color="success" />
+              <Text variant="bodyMd" color="success">Ücretsiz kargo</Text>
+            </View>
+          )}
+          {p.stock > 0 && p.stock <= 5 && <Text variant="bodyMd" color="secondary">Son {p.stock} ürün!</Text>}
+
+          {p.colors.length > 0 && (
+            <>
+              <Divider spacing={spacing.xs} />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Text variant="titleMd">Renk Seçeneği</Text>
+                <Text variant="bodyMd" color="onSurfaceVariant">{selectedColor}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' }}>
+                {p.colors.map((c) => {
+                  const active = c.name === selectedColor;
+                  return (
+                    <Pressable
+                      key={c.name}
+                      accessibilityRole="radio"
+                      accessibilityLabel={c.name}
+                      accessibilityState={{ checked: active }}
+                      onPress={() => setColor(c.name)}
+                      style={{ width: 44, height: 44, borderRadius: radius.full, padding: 3, borderWidth: 2, borderColor: active ? colors.primary : 'transparent' }}
+                    >
+                      <View style={{ flex: 1, borderRadius: radius.full, backgroundColor: c.hex, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: colors.outlineVariant }} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          )}
+
+          <Divider spacing={spacing.xs} />
+          <Text variant="titleMd">Ürün Açıklaması</Text>
+          <Text variant="bodyLg" color="onSurfaceVariant">{p.description}</Text>
+
+          {p.specs.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              {p.specs.map((s) => (
+                <View key={s.label} style={{ width: '48.5%', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceContainerLow, gap: 2 }}>
+                  <Text variant="bodySm" color="onSurfaceVariant">{s.label}</Text>
+                  <Text variant="titleSm">{s.value}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <Divider spacing={spacing.xs} />
+          <Text variant="titleMd">Değerlendirmeler</Text>
+          {(reviews.data ?? []).length === 0 ? (
+            <Text variant="bodyMd" color="onSurfaceVariant">Henüz değerlendirme yapılmamış.</Text>
+          ) : (
+            reviews.data!.slice(0, 5).map((r) => (
+              <Card key={r.id} style={{ gap: spacing.xs }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  <Text variant="titleSm" style={{ flex: 1 }}>{r.author}</Text>
+                  <View style={{ flexDirection: 'row' }}>
+                    {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name={i <= r.rating ? 'star' : 'star-border'} size={14} color="secondaryContainer" />)}
+                  </View>
+                </View>
+                <Text variant="bodySm" color="outline">{formatDate(r.date)}</Text>
+                <Text variant="bodyMd" color="onSurfaceVariant">{r.comment}</Text>
+                {r.reply && (
+                  <View style={{ marginTop: spacing.xs, paddingLeft: spacing.sm, borderLeftWidth: 3, borderLeftColor: colors.primary }}>
+                    <Text variant="labelSm" color="onSurfaceVariant">Satıcı yanıtı</Text>
+                    <Text variant="bodyMd">{r.reply}</Text>
+                  </View>
+                )}
+              </Card>
+            ))
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Sabit sepet alanı */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.page, paddingTop: spacing.md, paddingBottom: Math.max(insets.bottom, spacing.md), backgroundColor: colors.surfaceContainerLowest, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.outlineVariant }}>
+        {!outOfStock && <QuantityStepper value={quantity} onChange={setQuantity} max={Math.min(p.stock, 99)} />}
+        <Button
+          title={outOfStock ? 'Tükendi' : 'Sepete Ekle'}
+          icon="shopping-bag"
+          trailing={outOfStock ? undefined : formatPrice(p.price * quantity)}
+          disabled={outOfStock}
+          onPress={addToCart}
+          style={{ flex: 1 }}
+        />
+      </View>
+    </View>
+  );
+}

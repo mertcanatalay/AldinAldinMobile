@@ -1,0 +1,56 @@
+import { api } from './client';
+import type {
+  Address, AuthResponse, Category, City, District, Order, Product, Review, SavedCard, ShippingOption, User,
+} from './types';
+
+const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
+
+export const authApi = {
+  login: (email: string, password: string) => data(api.post<AuthResponse>('/auth/login', { email, password })),
+  register: (body: { firstName: string; lastName: string; email: string; phone: string; password: string; password2: string }) =>
+    data(api.post<AuthResponse>('/auth/register', { ...body, role: 'buyer' })),
+  forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
+};
+
+export const userApi = {
+  me: () => data(api.get<User>('/users/me')),
+};
+
+export const catalogApi = {
+  categories: () => data(api.get<Category[]>('/categories')),
+  products: (params: { category?: string; search?: string } = {}) => data(api.get<Product[]>('/products', { params })),
+  product: (id: string) => data(api.get<Product>(`/products/${id}`)),
+  reviews: (id: string) => data(api.get<Review[]>(`/products/${id}/reviews`)),
+};
+
+export interface CreateOrderBody {
+  addressId: string;
+  shipping: ShippingOption;
+  items: { productId: string; quantity: number; color?: string }[];
+}
+
+export const orderApi = {
+  mine: () => data(api.get<Order[]>('/orders/me')),
+  get: (orderNo: string) => data(api.get<Order>(`/orders/${orderNo}`)),
+  create: (body: CreateOrderBody) => data(api.post<{ orderNo: string }>('/orders', body)),
+};
+
+export type AddressBody = Omit<Address, 'id'>;
+
+export const addressApi = {
+  list: () => data(api.get<Address[]>('/addresses')),
+  create: (body: AddressBody) => data(api.post<Address>('/addresses', body)),
+  update: (id: string, body: AddressBody) => data(api.put<Address>(`/addresses/${id}`, body)),
+  remove: (id: string) => api.delete(`/addresses/${id}`),
+};
+
+export const cardApi = {
+  list: () => data(api.get<SavedCard[]>('/users/me/cards')),
+  // API kart numarasını saklamaz; sadece son 4 hane ve marka tutulur
+  add: (body: { holder: string; number: string; expiry: string; cvc: string }) => data(api.post<SavedCard>('/users/me/cards', body)),
+};
+
+export const locationApi = {
+  cities: () => data(api.get<City[]>('/locations/cities')),
+  districts: (plateCode: number) => data(api.get<District[]>(`/locations/cities/${plateCode}/districts`)),
+};

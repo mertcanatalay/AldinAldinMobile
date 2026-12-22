@@ -1,0 +1,139 @@
+// API DTO'ları (AldinAldinAPI/Core/AldinAldinAPI.Application/DTOs/Dtos.cs ile birebir)
+
+export type UserRole = 'buyer' | 'seller' | 'admin';
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+}
+
+export interface AuthResponse {
+  token: string;
+  expiration: string;
+  refreshToken: string;
+  user: User;
+}
+
+export type ProductStatus = 'Yayında' | 'Kritik Stok' | 'Tükeniyor' | 'Taslak' | 'Arşivlendi';
+
+export interface ProductColor {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  sku: string;
+  category: string;
+  price: number;
+  oldPrice?: number | null;
+  rating: number;
+  reviewCount: number;
+  image: string;
+  stock: number;
+  status: ProductStatus;
+  freeShipping: boolean;
+  shipsToday: boolean;
+  description: string;
+  sellerId: string;
+  sellerName: string;
+  colors: ProductColor[];
+  specs: { label: string; value: string }[];
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+}
+
+export interface Review {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  date: string;
+  reply?: string | null;
+}
+
+export type OrderStatus = 'Hazırlanıyor' | 'Kargoda' | 'Teslim Edildi' | 'İptal';
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  image: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface TrackingEvent {
+  title: string;
+  date: string;
+  location: string;
+}
+
+export interface Order {
+  orderNo: string;
+  date: string;
+  customerName: string;
+  customerEmail: string;
+  address: string;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  estimatedDelivery?: string | null;
+  deliveredAt?: string | null;
+  cargoCompany?: string | null;
+  trackingNo?: string | null;
+  trackingEvents: TrackingEvent[];
+}
+
+export type AddressType = 'Ev' | 'İş' | 'Diğer';
+
+export interface Address {
+  id: string;
+  type: AddressType;
+  title: string;
+  fullName: string;
+  phone: string;
+  city: string;
+  district: string;
+  postalCode?: string | null;
+  line: string;
+  isDefault: boolean;
+}
+
+export interface SavedCard {
+  id: string;
+  holder: string;
+  last4: string;
+  brand: 'Visa' | 'Mastercard' | 'Troy' | string;
+  expiry: string;
+  isDefault: boolean;
+}
+
+export interface City {
+  id: string;
+  plateCode: number;
+  name: string;
+}
+
+export interface District {
+  id: string;
+  name: string;
+}
+
+export type ShippingOption = 'standard' | 'sameDay';
+
+/** API hata gövdesi: { message, errors: { alan: [mesajlar] } } */
+export interface ApiError {
+  message: string;
+  errors?: Record<string, string[]>;
+}
