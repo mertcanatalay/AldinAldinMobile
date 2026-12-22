@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kargo Takip — AldinAldin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#001337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#142850',
+        'light-on-primary-container': '#7E90BE',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#241000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#422100',
+        'light-on-tertiary-container': '#B9865A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FD',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FBF8FD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E4E2E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#B4C6F7',
+        'dark-primary': '#B4C6F7',
+        'dark-on-primary': '#1C2F57',
+        'dark-primary-container': '#142850',
+        'dark-on-primary-container': '#7E90BE',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#F5BB8B',
+        'dark-on-tertiary': '#4B2804',
+        'dark-tertiary-container': '#422100',
+        'dark-on-tertiary-container': '#B9865A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#44464E',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#44464E',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4C5E89',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant/60 px-page-margin py-3 flex items-center justify-between">
+      <a href="../orders/OrderHistory.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Sipariş geçmişine dön" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">Kargo Takibi</h1>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">#ALD-9482</span>
+      </div>
+      <div class="w-10" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Tracking Summary Card -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tahmini Teslimat</span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-primary">Yarın, 13 Aralık</span>
+          </div>
+          <span class="inline-flex items-center gap-1 rounded-full bg-light-secondary-container text-light-on-secondary-container px-3 py-1 font-label text-label-md">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-md">Dağıtımda</span>
+          </span>
+        </div>
+
+        <div class="border-t border-light-outline-variant/60 pt-gutter-sm flex items-center justify-between">
+          <div class="flex flex-col">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">AldinKargo Ekspres</span>
+            <span id="tracking-code" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums">TRK-84920145</span>
+          </div>
+          <button id="copy-tracking-btn" type="button" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant px-3 py-1.5 font-label text-label-md hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+            <span id="copy-tracking-label" data-design-text-token="label-md">Kopyala</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Timeline Steps -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Gönderi Hareketleri</h2>
+
+        <ol class="flex flex-col gap-gutter-md">
+          <!-- Step 1 (Current) -->
+          <li class="flex gap-gutter-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_shipping</span>
+              </div>
+              <div class="w-0.5 flex-1 bg-light-primary mt-1"></div>
+            </div>
+            <div class="flex flex-col pb-2">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary">Dağıtıma Çıktı</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Kadıköy Dağıtım Merkezi · 12 Aralık, 09:40</span>
+            </div>
+          </li>
+
+          <!-- Step 2 -->
+          <li class="flex gap-gutter-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-light-surface-container-low text-light-primary border border-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-0.5 flex-1 bg-light-outline-variant mt-1"></div>
+            </div>
+            <div class="flex flex-col pb-2">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Transfer Merkezinde</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Anadolu Aktarma Merkezi · 12 Aralık, 02:15</span>
+            </div>
+          </li>
+
+          <!-- Step 3 -->
+          <li class="flex gap-gutter-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-light-surface-container-low text-light-primary border border-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-0.5 flex-1 bg-light-outline-variant mt-1"></div>
+            </div>
+            <div class="flex flex-col pb-2">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Kargoya Verildi</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">İstanbul Depo · 11 Aralık, 17:30</span>
+            </div>
+          </li>
+
+          <!-- Step 4 -->
+          <li class="flex gap-gutter-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-light-surface-container-low text-light-primary border border-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Sipariş Alındı</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sipariş #ALD-9482 onaylandı · 11 Aralık, 14:12</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Delivery Address Card -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Teslimat Adresi</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Zeynep Kaya · Ev</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Moda Mah. Caferağa Sok. No: 14 D: 6, Kadıköy / İstanbul
+        </p>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (Center Cart FAB) -->
+    <nav aria-label="Ana menü" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-2 grid grid-cols-5 items-center">
+      <a href="../product-listing/ProductListing.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Keşfet</span>
+      </a>
+      <a href="../categories/Categories.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grid_view</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Kategori</span>
+      </a>
+      <div class="flex justify-center -mt-7">
+        <a href="../cart/Cart.html" aria-label="Sepetim (2 ürün)" class="relative w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm border-2 border-light-surface-container-lowest hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span>
+          <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-light-secondary text-light-on-secondary font-label text-[11px] font-bold flex items-center justify-center tabular-nums">2</span>
+        </a>
+      </div>
+      <a href="../favorites/Favorites.html" class="flex flex-col items-center gap-0.5 py-1 text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">favorite</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Favori</span>
+      </a>
+      <a href="../account/Account.html" aria-current="page" class="flex flex-col items-center gap-0.5 py-1 text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">person</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Hesabım</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('copy-tracking-btn');
+      const label = document.getElementById('copy-tracking-label');
+      if (btn && label) {
+        btn.addEventListener('click', function () {
+          label.textContent = 'Kopyalandı';
+          setTimeout(function () { label.textContent = 'Kopyala'; }, 1500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
