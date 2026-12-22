@@ -18,7 +18,7 @@ export default function SubcategoriesScreen() {
   const products = useProducts(category ? { category: category.name } : {});
   const setCategory = useFilterStore((s) => s.setCategory);
 
-  const count = (name: string) => (name === category?.name ? products.data?.length ?? 0 : (products.data ?? []).filter((p) => p.category === name).length);
+  const count = (name: string) => (name === category?.name ? products.data?.length ?? 0 : (products.data ?? []).filter((p) => p.subCategory === name).length);
   const openListing = (name: string) => {
     setCategory(name);
     router.dismissTo('/');

@@ -30,7 +30,10 @@ export interface Product {
   name: string;
   brand: string;
   sku: string;
+  /** Ana kategori */
   category: string;
+  /** Alt kategori (eski ürünlerde boş olabilir) */
+  subCategory?: string | null;
   price: number;
   oldPrice?: number | null;
   rating: number;
