@@ -9,7 +9,7 @@ import { ProductImage } from '@/components/product/ProductImage';
 import { Badge, Button, Card, Divider, EmptyState, ErrorState, Icon, IconButton, Loading, QuantityStepper, Text } from '@/components/ui';
 import { formatDate, formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/store/useCart';
 import { radius, spacing, useTheme } from '@/theme';
 
 export default function ProductDetailScreen() {
@@ -18,7 +18,7 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const product = useProduct(id);
   const reviews = useReviews(id);
-  const add = useCartStore((s) => s.add);
+  const { add } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string>();
 

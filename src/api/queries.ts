@@ -13,6 +13,7 @@ export const queryKeys = {
   cards: ['cards'] as const,
   cities: ['cities'] as const,
   districts: (plate: number) => ['districts', plate] as const,
+  cart: ['cart'] as const,
 };
 
 const STATIC = 24 * 60 * 60 * 1000;   // il/ilçe/kategori nadiren değişir

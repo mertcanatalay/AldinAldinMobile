@@ -6,7 +6,7 @@ import { errorMessage } from '@/api/client';
 import { useCategories, useProducts } from '@/api/queries';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Chip, EmptyState, ErrorState, Icon, IconButton, Input, Loading, Text } from '@/components/ui';
-import { useCartCount } from '@/store/cart';
+import { useCartCount } from '@/store/useCart';
 import { activeFilterCount, applyFilters, useFilterStore } from '@/store/filters';
 import { radius, spacing, useTheme } from '@/theme';
 

@@ -5,7 +5,7 @@ import { ProductImage } from '@/components/product/ProductImage';
 import { Button, Card, EmptyState, Header, Text } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/store/useCart';
 import { useFavoritesStore } from '@/store/favorites';
 import { spacing, useTheme } from '@/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function FavoritesScreen() {
   const { colors } = useTheme();
   const items = useFavoritesStore((s) => s.items);
-  const add = useCartStore((s) => s.add);
+  const { add } = useCart();
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}>

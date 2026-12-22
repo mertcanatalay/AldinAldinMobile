@@ -2,7 +2,7 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, Text, type IconName } from '@/components/ui';
-import { useCartCount } from '@/store/cart';
+import { useCartCount } from '@/store/useCart';
 import { radius, spacing, useTheme } from '@/theme';
 
 const TABS: Record<string, { label: string; icon: IconName; iconActive?: IconName }> = {

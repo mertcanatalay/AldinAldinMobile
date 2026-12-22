@@ -1,9 +1,23 @@
 import { create } from 'zustand';
 import { setSessionExpiredHandler } from '@/api/client';
-import { authApi, userApi } from '@/api/endpoints';
+import { authApi, cartApi, userApi } from '@/api/endpoints';
 import type { User } from '@/api/types';
 import { queryClient } from '@/lib/queryClient';
 import { tokenStorage } from '@/lib/tokenStorage';
+import { useCartStore } from './cart';
+
+/** Misafirken cihazda biriken sepeti alıcının sunucu sepetine ekler; başarılıysa cihaz sepeti boşalır */
+async function mergeGuestCart() {
+  const { items, clear } = useCartStore.getState();
+  if (items.length === 0) return;
+  try {
+    const cart = await cartApi.merge(items.map((i) => ({ productId: i.product.id, quantity: i.quantity, color: i.color })));
+    queryClient.setQueryData(['cart'], cart);
+    clear();
+  } catch {
+    // sunucuya ulaşılamazsa cihaz sepeti korunur, sonraki girişte tekrar denenir
+  }
+}
 
 /** Mobil uygulama yalnızca alıcılar içindir; satıcı/admin web panelini kullanır */
 export const BUYER_ONLY_MESSAGE = 'Mobil uygulama yalnızca alıcı hesapları içindir. Satıcı ve yönetici işlemleri için web panelini kullanın.';
@@ -45,6 +59,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     // token kaydedilmeden reddet: satıcı/admin mobilde oturum açamaz
     if (res.user.role !== 'buyer') throw new Error(BUYER_ONLY_MESSAGE);
     await tokenStorage.save(res.token, res.refreshToken);
+    await mergeGuestCart();
     set({ user: res.user, status: 'authenticated' });
     return res.user;
   },
@@ -52,6 +67,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   register: async (body) => {
     const res = await authApi.register(body);
     await tokenStorage.save(res.token, res.refreshToken);
+    await mergeGuestCart();
     set({ user: res.user, status: 'authenticated' });
     return res.user;
   },
@@ -61,6 +77,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     queryClient.removeQueries({ queryKey: ['orders'] });
     queryClient.removeQueries({ queryKey: ['addresses'] });
     queryClient.removeQueries({ queryKey: ['cards'] });
+    queryClient.removeQueries({ queryKey: ['cart'] });
     set({ user: null, status: 'guest' });
   },
 }));

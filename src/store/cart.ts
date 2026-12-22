@@ -43,8 +43,6 @@ export const useCartStore = create<CartState>()(
   ),
 );
 
-export const useCartCount = () => useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
-
 /** API'deki hesapla aynı: aynı gün kurye sabit ücret; standart kargo 500₺ üstü / hepsi ücretsiz kargolu ise bedava */
 export function cartTotals(items: CartItem[], shipping: 'standard' | 'sameDay' = 'standard') {
   const subTotal = items.reduce((t, i) => t + i.product.price * i.quantity, 0);

@@ -10,7 +10,8 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { Badge, Button, Card, Divider, EmptyState, Icon, Input, Loading, Screen, SummaryRow, Text, type IconName } from '@/components/ui';
 import { formatPhone, formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { cartTotals, SAME_DAY_FEE, useCartStore } from '@/store/cart';
+import { cartTotals, SAME_DAY_FEE } from '@/store/cart';
+import { useCart } from '@/store/useCart';
 import { radius, spacing, useTheme } from '@/theme';
 
 function SectionTitle({ icon, title, action }: { icon: IconName; title: string; action?: { label: string; onPress: () => void } }) {
@@ -37,7 +38,7 @@ const formatExpiry = (v: string) => {
 function CheckoutContent() {
   const { colors } = useTheme();
   const qc = useQueryClient();
-  const { items, clear } = useCartStore();
+  const { items, clear } = useCart();
   const addresses = useAddresses();
   const cards = useCards();
 

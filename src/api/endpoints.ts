@@ -23,6 +23,28 @@ export const catalogApi = {
   reviews: (id: string) => data(api.get<Review[]>(`/products/${id}/reviews`)),
 };
 
+/** API CartDto: alıcının Redis'teki sepeti, ürün bilgisi veritabanından güncel */
+export interface ServerCart {
+  items: { product: Product; color?: string | null; quantity: number }[];
+  count: number;
+  subTotal: number;
+  standardShippingFee: number;
+}
+export interface CartLine {
+  productId: string;
+  quantity: number;
+  color?: string;
+}
+
+export const cartApi = {
+  get: () => data(api.get<ServerCart>('/cart')),
+  add: (line: CartLine) => data(api.post<ServerCart>('/cart/items', line)),
+  /** quantity 0 -> siler */
+  update: (line: CartLine) => data(api.put<ServerCart>('/cart/items', line)),
+  remove: (productId: string, color?: string) => data(api.delete<ServerCart>(`/cart/items/${productId}`, { params: { color } })),
+  merge: (items: CartLine[]) => data(api.post<ServerCart>('/cart/merge', { items })),
+};
+
 export interface CreateOrderBody {
   addressId: string;
   shipping: ShippingOption;

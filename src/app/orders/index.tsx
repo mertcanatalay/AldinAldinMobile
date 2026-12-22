@@ -10,14 +10,14 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { Button, Card, Chip, Divider, EmptyState, ErrorState, Header, Loading, OrderStatusBadge, Text } from '@/components/ui';
 import { formatDate, formatPrice, formatRelativeDay } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { useCartStore } from '@/store/cart';
+import { useCart } from '@/store/useCart';
 import { catalogApi } from '@/api/endpoints';
 import { spacing, useTheme } from '@/theme';
 
 type Filter = 'all' | 'active' | 'delivered';
 
 function OrderCard({ order }: { order: Order }) {
-  const add = useCartStore((s) => s.add);
+  const { addMany } = useCart();
   const first = order.items[0];
   const extra = order.items.length - 1;
   const active = order.status === 'Hazırlanıyor' || order.status === 'Kargoda';
@@ -27,7 +27,7 @@ function OrderCard({ order }: { order: Order }) {
       // güncel fiyat / stok için ürünleri API'den al
       const products = await Promise.all(order.items.map((i) => catalogApi.product(i.productId).then((p) => ({ p, q: i.quantity })).catch(() => null)));
       const available = products.filter((x): x is NonNullable<typeof x> => !!x && x.p.stock > 0);
-      available.forEach(({ p, q }) => add(p, Math.min(q, p.stock)));
+      void addMany(available.map(({ p, q }) => ({ product: p, quantity: Math.min(q, p.stock) })));
       if (available.length === 0) return toast.error('Ürünler artık satışta değil');
       toast.success('Sepete eklendi', `${available.length} ürün sepetinizde`);
       router.navigate('/cart');

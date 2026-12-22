@@ -4,12 +4,13 @@ import { ProductImage } from '@/components/product/ProductImage';
 import { Button, Card, Divider, EmptyState, Icon, QuantityStepper, Screen, SummaryRow, Text } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { useAuthStore } from '@/store/auth';
-import { cartTotals, FREE_SHIPPING_LIMIT, useCartStore } from '@/store/cart';
+import { cartTotals, FREE_SHIPPING_LIMIT } from '@/store/cart';
+import { useCart } from '@/store/useCart';
 import { radius, spacing, useTheme } from '@/theme';
 
 export default function CartScreen() {
   const { colors } = useTheme();
-  const { items, setQuantity, remove } = useCartStore();
+  const { items, setQuantity, remove } = useCart();
   const authed = useAuthStore((s) => s.status === 'authenticated');
   const t = cartTotals(items);
   const remaining = FREE_SHIPPING_LIMIT - t.subTotal;
