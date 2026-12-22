@@ -6,6 +6,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useRealtime } from '@/lib/realtime';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -44,6 +45,8 @@ export default function RootLayout() {
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+  // sipariş durumu, sepet ve bildirimler için anlık bağlantı
+  useRealtime();
 
   const ready = (fontsLoaded || !!fontError) && authStatus !== 'loading';
   useEffect(() => {
