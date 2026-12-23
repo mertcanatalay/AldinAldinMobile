@@ -30,8 +30,9 @@ export interface ServerCart {
   subTotal: number;
   standardShippingFee: number;
 }
+/** Sepet satırı satıcı teklifine bağlıdır (aynı ürün farklı satıcılardan ayrı satırdır) */
 export interface CartLine {
-  productId: string;
+  listingId: string;
   quantity: number;
   color?: string;
 }
@@ -41,14 +42,14 @@ export const cartApi = {
   add: (line: CartLine) => data(api.post<ServerCart>('/cart/items', line)),
   /** quantity 0 -> siler */
   update: (line: CartLine) => data(api.put<ServerCart>('/cart/items', line)),
-  remove: (productId: string, color?: string) => data(api.delete<ServerCart>(`/cart/items/${productId}`, { params: { color } })),
+  remove: (listingId: string, color?: string) => data(api.delete<ServerCart>(`/cart/items/${listingId}`, { params: { color } })),
   merge: (items: CartLine[]) => data(api.post<ServerCart>('/cart/merge', { items })),
 };
 
 export interface CreateOrderBody {
   addressId: string;
   shipping: ShippingOption;
-  items: { productId: string; quantity: number; color?: string }[];
+  items: { listingId: string; quantity: number; color?: string }[];
 }
 
 export const orderApi = {

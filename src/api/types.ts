@@ -51,6 +51,24 @@ export interface Product {
   sellerName: string;
   colors: ProductColor[];
   specs: { label: string; value: string }[];
+  /** Fiyat/stok/satıcı alanlarının ait olduğu satıcı teklifi; sepete eklenen budur */
+  listingId?: string | null;
+  /** Yayındaki teklif sayısı ve teklifler (öne çıkma sırasıyla) */
+  offerCount?: number;
+  offers?: Offer[];
+}
+
+/** Bir satıcının ürün için teklifi */
+export interface Offer {
+  listingId: string;
+  sellerId: string;
+  sellerName: string;
+  sellerRating: number;
+  price: number;
+  oldPrice?: number | null;
+  stock: number;
+  freeShipping: boolean;
+  shipsToday: boolean;
 }
 
 export interface Category {
@@ -77,6 +95,10 @@ export interface OrderItem {
   image: string;
   quantity: number;
   unitPrice: number;
+  listingId?: string;
+  sellerName?: string | null;
+  /** Kalemin paketinin durumu */
+  status?: OrderStatus;
 }
 
 export interface TrackingEvent {
@@ -96,9 +118,24 @@ export interface Order {
   status: OrderStatus;
   estimatedDelivery?: string | null;
   deliveredAt?: string | null;
+  /** Tek paketli siparişte o paketin kargo bilgisi; çok satıcılıda boş (bkz. shipments) */
   cargoCompany?: string | null;
   trackingNo?: string | null;
   trackingEvents: TrackingEvent[];
+  /** Satıcı başına paketler */
+  shipments?: Shipment[];
+}
+
+/** Siparişin bir satıcıya düşen paketi */
+export interface Shipment {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  status: OrderStatus;
+  cargoCompany?: string | null;
+  trackingNo?: string | null;
+  deliveredAt?: string | null;
+  items: OrderItem[];
 }
 
 export type AddressType = 'Ev' | 'İş' | 'Diğer';

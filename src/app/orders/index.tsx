@@ -12,6 +12,7 @@ import { formatDate, formatPrice, formatRelativeDay } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { useCart } from '@/store/useCart';
 import { catalogApi } from '@/api/endpoints';
+import { withOffer } from '@/lib/offers';
 import { spacing, useTheme } from '@/theme';
 
 type Filter = 'all' | 'active' | 'delivered';
@@ -25,7 +26,11 @@ function OrderCard({ order }: { order: Order }) {
   const reorder = async () => {
     try {
       // güncel fiyat / stok için ürünleri API'den al
-      const products = await Promise.all(order.items.map((i) => catalogApi.product(i.productId).then((p) => ({ p, q: i.quantity })).catch(() => null)));
+      // önceki satıcının teklifi hâlâ satıştaysa ondan, değilse öne çıkan tekliften
+      const products = await Promise.all(order.items.map((i) => catalogApi.product(i.productId).then((p) => {
+        const same = p.offers?.find((o) => o.listingId === i.listingId && o.stock > 0);
+        return { p: same ? withOffer(p, same) : p, q: i.quantity };
+      }).catch(() => null)));
       const available = products.filter((x): x is NonNullable<typeof x> => !!x && x.p.stock > 0);
       void addMany(available.map(({ p, q }) => ({ product: p, quantity: Math.min(q, p.stock) })));
       if (available.length === 0) return toast.error('Ürünler artık satışta değil');

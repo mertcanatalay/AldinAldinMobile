@@ -10,7 +10,7 @@ import { RequireAuth } from '@/components/RequireAuth';
 import { Badge, Button, Card, Divider, EmptyState, Icon, Input, Loading, Screen, SummaryRow, Text, type IconName } from '@/components/ui';
 import { formatPhone, formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
-import { cartTotals, SAME_DAY_FEE } from '@/store/cart';
+import { cartTotals, listingIdOf, SAME_DAY_FEE } from '@/store/cart';
 import { useCart } from '@/store/useCart';
 import { radius, spacing, useTheme } from '@/theme';
 
@@ -62,7 +62,7 @@ function CheckoutContent() {
     mutationFn: async () => {
       // Yeni kart: API'ye kaydedilir (numara saklanmaz, yalnızca son 4 hane). Ödeme altyapısı bağlandığında burada tahsilat yapılır.
       if (cardId === 'new') await cardApi.add({ ...card, number: card.number.replace(/\s/g, '') });
-      return orderApi.create({ addressId: addressId!, shipping, items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity, color: i.color })) });
+      return orderApi.create({ addressId: addressId!, shipping, items: items.map((i) => ({ listingId: listingIdOf(i.product), quantity: i.quantity, color: i.color })) });
     },
     onSuccess: ({ orderNo }) => {
       clear();

@@ -22,6 +22,12 @@ function Content() {
 
   // en yeni hareket en üstte
   const events = [...o.trackingEvents].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  // her satıcı paketi kendi kargosuyla gelir
+  const multi = (o.shipments?.length ?? 0) > 1;
+  const trackings = o.shipments?.length
+    ? o.shipments.filter((sh) => sh.trackingNo).map((sh) => ({ key: sh.id, company: sh.cargoCompany, no: sh.trackingNo!, seller: multi ? sh.sellerName : null }))
+    : o.trackingNo ? [{ key: 'order', company: o.cargoCompany, no: o.trackingNo, seller: null }] : [];
+  const waiting = (o.shipments ?? []).filter((sh) => sh.status === 'Hazırlanıyor').length;
 
   return (
     <Screen
@@ -38,27 +44,32 @@ function Content() {
           </View>
           <OrderStatusBadge status={o.status} />
         </View>
-        {o.trackingNo ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primaryContainer }}>
-            <Icon name="local-shipping" color="onPrimary" />
-            <View style={{ flex: 1 }}>
-              <Text variant="bodySm" color="onPrimaryContainer">{o.cargoCompany ?? 'Kargo'}</Text>
-              <Text variant="titleSm" color="onPrimary" tabular>{o.trackingNo}</Text>
+        {trackings.length > 0 ? (
+          trackings.map((t) => (
+            <View key={t.key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.primaryContainer }}>
+              <Icon name="local-shipping" color="onPrimary" />
+              <View style={{ flex: 1 }}>
+                <Text variant="bodySm" color="onPrimaryContainer">{[t.seller, t.company ?? 'Kargo'].filter(Boolean).join(' · ')}</Text>
+                <Text variant="titleSm" color="onPrimary" tabular>{t.no}</Text>
+              </View>
+              <Button
+                title="Kopyala"
+                icon="content-copy"
+                size="md"
+                variant="outline"
+                fullWidth={false}
+                onPress={() => {
+                  void Clipboard.setStringAsync(t.no);
+                  toast.success('Takip numarası kopyalandı');
+                }}
+              />
             </View>
-            <Button
-              title="Kopyala"
-              icon="content-copy"
-              size="md"
-              variant="outline"
-              fullWidth={false}
-              onPress={() => {
-                void Clipboard.setStringAsync(o.trackingNo!);
-                toast.success('Takip numarası kopyalandı');
-              }}
-            />
-          </View>
+          ))
         ) : (
           <Text variant="bodyMd" color="onPrimaryContainer">Kargo takip numarası siparişiniz kargoya verildiğinde burada görünecek.</Text>
+        )}
+        {waiting > 0 && trackings.length > 0 && (
+          <Text variant="bodySm" color="onPrimaryContainer">{waiting} paket henüz kargoya verilmedi.</Text>
         )}
       </View>
 
@@ -101,7 +112,7 @@ function Content() {
       <Card style={{ gap: spacing.md }}>
         <Text variant="titleMd">Ürünler</Text>
         {o.items.map((i) => (
-          <View key={i.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <View key={i.listingId ?? i.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <ProductImage uri={i.image} style={{ width: 48, height: 48 }} />
             <Text variant="bodyMd" numberOfLines={2} style={{ flex: 1 }}>{i.name} × {i.quantity}</Text>
             <Text variant="titleSm" tabular>{formatPrice(i.unitPrice * i.quantity)}</Text>

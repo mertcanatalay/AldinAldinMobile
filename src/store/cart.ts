@@ -8,8 +8,8 @@ export const STANDARD_FEE = 49.9;
 export const SAME_DAY_FEE = 99.9;
 
 export interface CartItem {
-  key: string;                // ürün + renk
-  product: Pick<Product, 'id' | 'name' | 'price' | 'image' | 'stock' | 'freeShipping'>;
+  key: string;                // satıcı teklifi + renk
+  product: Pick<Product, 'id' | 'name' | 'price' | 'image' | 'stock' | 'freeShipping'> & Partial<Pick<Product, 'listingId' | 'sellerName'>>;
   quantity: number;
   color?: string;
 }
@@ -22,13 +22,17 @@ interface CartState {
   clear: () => void;
 }
 
+/** Sepet satırının teklif kimliği (eski verilerde teklif yoksa ürün) */
+export const listingIdOf = (p: Pick<Product, 'id' | 'listingId'>) => p.listingId ?? p.id;
+export const cartKey = (p: Pick<Product, 'id' | 'listingId'>, color?: string | null) => `${listingIdOf(p)}:${color ?? ''}`;
+
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
       add: (product, quantity = 1, color) =>
         set((s) => {
-          const key = `${product.id}:${color ?? ''}`;
+          const key = cartKey(product, color);
           const existing = s.items.find((i) => i.key === key);
           if (existing)
             return { items: s.items.map((i) => (i.key === key ? { ...i, quantity: Math.min(i.quantity + quantity, product.stock || 99) } : i)) };

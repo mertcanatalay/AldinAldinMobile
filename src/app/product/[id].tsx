@@ -10,6 +10,7 @@ import { Badge, Button, Card, Divider, EmptyState, ErrorState, Icon, IconButton,
 import { formatDate, formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { useCart } from '@/store/useCart';
+import { withOffer } from '@/lib/offers';
 import { radius, spacing, useTheme } from '@/theme';
 
 export default function ProductDetailScreen() {
@@ -21,6 +22,8 @@ export default function ProductDetailScreen() {
   const { add } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string>();
+  // seçili satıcı teklifi (varsayılan: öne çıkan)
+  const [listingId, setListingId] = useState<string>();
 
   if (product.isLoading) return <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}><Loading /></SafeAreaView>;
   if (product.isError || !product.data)
@@ -31,13 +34,16 @@ export default function ProductDetailScreen() {
       </SafeAreaView>
     );
 
-  const p = product.data;
+  const offers = product.data.offers ?? [];
+  const offer = offers.find((o) => o.listingId === (listingId ?? product.data.listingId));
+  // fiyat / stok / satıcı seçili tekliften
+  const p = offer ? withOffer(product.data, offer) : product.data;
   const selectedColor = color ?? p.colors[0]?.name;
   const outOfStock = p.stock <= 0;
   const discount = p.oldPrice && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
 
   const addToCart = () => {
-    add({ id: p.id, name: p.name, price: p.price, image: p.image, stock: p.stock, freeShipping: p.freeShipping }, quantity, selectedColor);
+    add({ id: p.id, listingId: p.listingId, sellerName: p.sellerName, name: p.name, price: p.price, image: p.image, stock: p.stock, freeShipping: p.freeShipping }, quantity, selectedColor);
     toast.success('Sepete eklendi', `${quantity} adet ${p.name}`);
   };
 
@@ -80,6 +86,46 @@ export default function ProductDetailScreen() {
             </View>
           )}
           {p.stock > 0 && p.stock <= 5 && <Text variant="bodyMd" color="secondary">Son {p.stock} ürün!</Text>}
+          {!!p.sellerName && <Text variant="bodyMd" color="onSurfaceVariant">Satıcı: <Text variant="labelMd">{p.sellerName}</Text></Text>}
+
+          {offers.length > 1 && (
+            <>
+              <Divider spacing={spacing.xs} />
+              <Text variant="titleMd">Bu ürünü satan satıcılar ({offers.length})</Text>
+              <View style={{ gap: spacing.sm }}>
+                {offers.map((o) => {
+                  const active = o.listingId === p.listingId;
+                  return (
+                    <Pressable
+                      key={o.listingId}
+                      accessibilityRole="radio"
+                      accessibilityLabel={`${o.sellerName}, ${formatPrice(o.price)}`}
+                      accessibilityState={{ checked: active, disabled: o.stock <= 0 }}
+                      disabled={o.stock <= 0}
+                      onPress={() => {
+                        setListingId(o.listingId);
+                        setQuantity(1);
+                      }}
+                      style={{
+                        flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md,
+                        borderWidth: active ? 2 : StyleSheet.hairlineWidth * 2, borderColor: active ? colors.primary : colors.outlineVariant,
+                        opacity: o.stock <= 0 ? 0.5 : 1,
+                      }}
+                    >
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text variant="labelMd">{o.sellerName}</Text>
+                        <Text variant="bodySm" color="onSurfaceVariant">
+                          {[o.sellerRating > 0 && `★ ${o.sellerRating}`, o.freeShipping && 'Ücretsiz kargo', o.shipsToday && 'Bugün kargoda', o.stock <= 0 && 'Tükendi']
+                            .filter(Boolean).join(' · ')}
+                        </Text>
+                      </View>
+                      <Text variant="titleMd" tabular>{formatPrice(o.price)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          )}
 
           {p.colors.length > 0 && (
             <>

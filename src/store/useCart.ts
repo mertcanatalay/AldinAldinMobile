@@ -5,13 +5,11 @@ import { errorMessage } from '@/api/client';
 import { queryKeys } from '@/api/queries';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from './auth';
-import { useCartStore, type CartItem } from './cart';
-
-const keyOf = (productId: string, color?: string | null) => `${productId}:${color ?? ''}`;
+import { cartKey, listingIdOf, useCartStore, type CartItem } from './cart';
 
 export const toCartItems = (cart?: ServerCart): CartItem[] =>
   (cart?.items ?? []).map(({ product, color, quantity }) => ({
-    key: keyOf(product.id, color),
+    key: cartKey(product, color),
     product,
     quantity,
     color: color ?? undefined,
@@ -48,23 +46,23 @@ export function useCart() {
     items,
     loading: isServer && server.isLoading,
     add: (product: CartItem['product'], quantity = 1, color?: string) =>
-      isServer ? run(() => cartApi.add({ productId: product.id, quantity, color })) : (local.add(product, quantity, color), Promise.resolve()),
+      isServer ? run(() => cartApi.add({ listingId: listingIdOf(product), quantity, color })) : (local.add(product, quantity, color), Promise.resolve()),
     /** Birden çok ürün (ör. "tekrar sipariş ver"): sunucuda tek istekte birleştirilir */
     addMany: (lines: { product: CartItem['product']; quantity: number; color?: string }[]) =>
       isServer
-        ? run(() => cartApi.merge(lines.map((l): CartLine => ({ productId: l.product.id, quantity: l.quantity, color: l.color }))))
+        ? run(() => cartApi.merge(lines.map((l): CartLine => ({ listingId: listingIdOf(l.product), quantity: l.quantity, color: l.color }))))
         : (lines.forEach((l) => local.add(l.product, l.quantity, l.color)), Promise.resolve()),
     setQuantity: (key: string, quantity: number) => {
       const item = find(key);
       if (!item) return Promise.resolve();
       return isServer
-        ? run(() => cartApi.update({ productId: item.product.id, quantity: Math.max(0, quantity), color: item.color }))
+        ? run(() => cartApi.update({ listingId: listingIdOf(item.product), quantity: Math.max(0, quantity), color: item.color }))
         : (local.setQuantity(key, quantity), Promise.resolve());
     },
     remove: (key: string) => {
       const item = find(key);
       if (!item) return Promise.resolve();
-      return isServer ? run(() => cartApi.remove(item.product.id, item.color)) : (local.remove(key), Promise.resolve());
+      return isServer ? run(() => cartApi.remove(listingIdOf(item.product), item.color)) : (local.remove(key), Promise.resolve());
     },
     /** Sipariş sonrası: sunucu sepetini API boşaltır, burada yalnızca yenilenir */
     clear: () => (isServer ? qc.invalidateQueries({ queryKey: queryKeys.cart }) : (local.clear(), Promise.resolve())),

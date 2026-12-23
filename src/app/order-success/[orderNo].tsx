@@ -61,7 +61,7 @@ function Content() {
           <Card style={{ gap: spacing.md }}>
             <Text variant="titleMd">Sipariş Özeti</Text>
             {o.items.map((i) => (
-              <View key={i.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+              <View key={i.listingId ?? i.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                 <ProductImage uri={i.image} style={{ width: 56, height: 56 }} />
                 <View style={{ flex: 1 }}>
                   <Text variant="titleSm" numberOfLines={2}>{i.name}</Text>
