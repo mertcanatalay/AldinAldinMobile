@@ -1,7 +1,6 @@
 import { api } from './client';
 import type {
-  Address, AuthResponse, Category, City, District, Order, Product, ReturnReason, ReturnRequest, Review, SavedCard, ShippingOption, User,
-} from './types';
+  Address, AuthResponse, Category, City, District, Order, Product, ReturnReason, ReturnRequest, Review, SavedCard, ShippingOption, User, CatalogFacets, CatalogParams, Paged } from './types';
 
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
@@ -18,9 +17,14 @@ export const userApi = {
 
 export const catalogApi = {
   categories: () => data(api.get<Category[]>('/categories')),
-  products: (params: { category?: string; search?: string } = {}) => data(api.get<Product[]>('/products', { params })),
+  /** Sayfalı katalog; brands=A&brands=B olarak gönderilir (ASP.NET List<string>) */
+  products: (params: CatalogParams = {}) =>
+    data(api.get<Paged<Product>>('/products', { params, paramsSerializer: { indexes: null } })),
+  /** Filtre seçenekleri ve sayıları */
+  facets: (params: { category?: string; search?: string } = {}) => data(api.get<CatalogFacets>('/products/facets', { params })),
   product: (id: string) => data(api.get<Product>(`/products/${id}`)),
-  reviews: (id: string) => data(api.get<Review[]>(`/products/${id}/reviews`)),
+  /** Sayfalı yorumlar (en yeni önce); counts: yıldız dağılımı, average: ortalama */
+  reviews: (id: string, page = 1, pageSize = 5) => data(api.get<Paged<Review>>(`/products/${id}/reviews`, { params: { page, pageSize } })),
 };
 
 /** API CartDto: alıcının Redis'teki sepeti, ürün bilgisi veritabanından güncel */
@@ -43,11 +47,14 @@ export interface CartLine {
 
 /** Alıcının favorileri (hesaba bağlı; web ile ortak). Ürünler güncel fiyat/stokla gelir. */
 export const favoriteApi = {
-  list: () => data(api.get<Product[]>('/favorites')),
+  /** Favoriler ekranı (sayfalı, en son eklenen önce) */
+  list: (page = 1, pageSize = 20) => data(api.get<Paged<Product>>('/favorites', { params: { page, pageSize } })),
+  /** Kalp ikonları: tüm favori ürün Id'leri */
+  ids: () => data(api.get<string[]>('/favorites/ids')),
   add: (productId: string) => api.post(`/favorites/${productId}`).then(() => undefined),
   remove: (productId: string) => api.delete(`/favorites/${productId}`).then(() => undefined),
-  /** Girişte cihazdaki favorileri hesaba aktarır, güncel listeyi döner */
-  merge: (productIds: string[]) => data(api.post<Product[]>('/favorites/merge', { productIds })),
+  /** Girişte cihazdaki favorileri hesaba aktarır, güncel favori Id'lerini döner */
+  merge: (productIds: string[]) => data(api.post<string[]>('/favorites/merge', { productIds })),
 };
 
 export const cartApi = {
@@ -76,13 +83,15 @@ export const reviewApi = {
 
 /** İade: teslim alınmış ürün için, teslimattan sonra 14 gün içinde; ürün başına bir aktif talep */
 export const returnApi = {
-  mine: () => data(api.get<ReturnRequest[]>('/returns/me')),
+  /** Sayfalı; orderNo: yalnızca o siparişin talepleri */
+  mine: (params: { orderNo?: string; page?: number; pageSize?: number } = {}) => data(api.get<Paged<ReturnRequest>>('/returns/me', { params })),
   create: (body: { orderNo: string; productId: string; listingId?: string; reason: ReturnReason; note?: string }) =>
     data(api.post<ReturnRequest>('/returns', body)),
 };
 
 export const orderApi = {
-  mine: () => data(api.get<Order[]>('/orders/me')),
+  /** Sayfalı; status: durum metni ya da "Devam Eden"; counts: durum sayıları */
+  mine: (params: { status?: string; page?: number; pageSize?: number } = {}) => data(api.get<Paged<Order>>('/orders/me', { params })),
   get: (orderNo: string) => data(api.get<Order>(`/orders/${orderNo}`)),
   create: (body: CreateOrderBody) => data(api.post<{ orderNo: string }>('/orders', body)),
 };

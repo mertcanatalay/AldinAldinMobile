@@ -198,3 +198,43 @@ export interface ReturnRequest {
   status: ReturnStatus;
   createdAt: string;
 }
+
+/** API PagedResult: items = istenen sayfa, total = filtreye uyan toplam */
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** sekme sayıları; yorumlarda yıldız dağılımı ("5".."1") ve "Tümü" */
+  counts?: Record<string, number> | null;
+  /** yorumlar: ortalama puan */
+  average?: number | null;
+}
+
+export interface FacetCount {
+  name: string;
+  count: number;
+}
+
+/** API CatalogFacetsDto: filtre seçenekleri ve ürün sayıları */
+export interface CatalogFacets {
+  total: number;
+  categories: FacetCount[];
+  subCategories: FacetCount[];
+  brands: FacetCount[];
+}
+
+/** API GET /products sorgu parametreleri: filtreleme, sıralama ve sayfalama sunucuda */
+export interface CatalogParams {
+  /** ana kategori ya da alt kategori adı */
+  category?: string;
+  search?: string;
+  brands?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  freeShipping?: boolean;
+  inStock?: boolean;
+  sort?: 'priceAsc' | 'priceDesc' | 'mostReviewed';
+  page?: number;
+  pageSize?: number;
+}

@@ -19,6 +19,9 @@ export default function ProductDetailScreen() {
   const insets = useSafeAreaInsets();
   const product = useProduct(id);
   const reviews = useReviews(id);
+  const reviewFirst = reviews.data?.pages[0];
+  const reviewTotal = reviewFirst?.counts?.['Tümü'] ?? 0;
+  const reviewList = reviews.data?.pages.flatMap((p) => p.items) ?? [];
   const { add } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string>();
@@ -170,11 +173,20 @@ export default function ProductDetailScreen() {
           )}
 
           <Divider spacing={spacing.xs} />
-          <Text variant="titleMd">Değerlendirmeler</Text>
-          {(reviews.data ?? []).length === 0 ? (
-            <Text variant="bodyMd" color="onSurfaceVariant">Henüz değerlendirme yapılmamış.</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Text variant="titleMd" style={{ flex: 1 }}>Değerlendirmeler</Text>
+            {reviewTotal > 0 && (
+              <>
+                <Icon name="star" size={16} color="secondaryContainer" />
+                <Text variant="titleSm" tabular>{(reviewFirst?.average ?? 0).toFixed(1).replace('.', ',')}</Text>
+                <Text variant="bodySm" color="onSurfaceVariant" tabular>({reviewTotal})</Text>
+              </>
+            )}
+          </View>
+          {reviewList.length === 0 ? (
+            <Text variant="bodyMd" color="onSurfaceVariant">{reviews.isLoading ? 'Yükleniyor…' : 'Henüz değerlendirme yapılmamış.'}</Text>
           ) : (
-            reviews.data!.slice(0, 5).map((r) => (
+            reviewList.map((r) => (
               <Card key={r.id} style={{ gap: spacing.xs }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
                   <Text variant="titleSm" style={{ flex: 1 }}>{r.author}</Text>
@@ -192,6 +204,15 @@ export default function ProductDetailScreen() {
                 )}
               </Card>
             ))
+          )}
+          {reviews.hasNextPage && (
+            <Button
+              title={`Daha Fazla Yorum (${reviewTotal - reviewList.length})`}
+              variant="outline"
+              size="md"
+              loading={reviews.isFetchingNextPage}
+              onPress={() => void reviews.fetchNextPage()}
+            />
           )}
         </View>
       </ScrollView>

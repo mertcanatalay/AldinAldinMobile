@@ -25,8 +25,8 @@ async function mergeGuestFavorites() {
   const { items, clear } = useFavoritesStore.getState();
   if (items.length === 0) return;
   try {
-    const list = await favoriteApi.merge(items.map((i) => i.id));
-    queryClient.setQueryData(['favorites'], list);
+    const ids = await favoriteApi.merge(items.map((i) => i.id));
+    queryClient.setQueryData(['favorites', 'ids'], ids);
     clear();
   } catch {
     // sunucuya ulaşılamazsa cihaz listesi korunur, sonraki girişte tekrar denenir

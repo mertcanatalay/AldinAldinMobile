@@ -5,7 +5,7 @@ import { RefreshControl, View } from 'react-native';
 import { useQueries } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
 import { reviewApi } from '@/api/endpoints';
-import { useOrder, useReturns } from '@/api/queries';
+import { useOrder, useOrderReturns } from '@/api/queries';
 import type { OrderItem } from '@/api/types';
 import { ReviewSheet } from '@/components/order/ReviewSheet';
 import { RETURN_DAYS, ReturnSheet } from '@/components/order/ReturnSheet';
@@ -25,7 +25,7 @@ function Content() {
   const [reviewItem, setReviewItem] = useState<OrderItem | null>(null);
   const [reviewed, setReviewed] = useState<Set<string>>(new Set());
   const [returnItem, setReturnItem] = useState<OrderItem | null>(null);
-  const returns = useReturns();
+  const returns = useOrderReturns(orderNo);
   const [now] = useState(() => Date.now());
 
   // ürünün bu siparişteki aktif (reddedilmemiş) iade talebi

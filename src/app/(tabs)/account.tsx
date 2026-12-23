@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
-import { useAddresses, useOrders } from '@/api/queries';
+import { useAddresses, useOrderCounts } from '@/api/queries';
 import { Button, Card, EmptyState, Icon, Screen, Text, type IconName } from '@/components/ui';
 import { initials } from '@/lib/format';
 import { useAuthStore } from '@/store/auth';
@@ -25,7 +25,7 @@ function MenuRow({ icon, label, hint, onPress, danger }: { icon: IconName; label
 export default function AccountScreen() {
   const { colors } = useTheme();
   const { status, user, logout } = useAuthStore();
-  const orders = useOrders();
+  const orderCounts = useOrderCounts();
   const addresses = useAddresses();
 
   if (status !== 'authenticated' || !user)
@@ -45,7 +45,7 @@ export default function AccountScreen() {
     );
 
   const fullName = `${user.firstName} ${user.lastName}`;
-  const activeShipments = (orders.data ?? []).filter((o) => o.status === 'Kargoda').length;
+  const activeShipments = orderCounts.data?.['Kargoda'] ?? 0;
   const go = (href: Href) => () => router.push(href);
 
   const confirmLogout = () =>
@@ -55,7 +55,7 @@ export default function AccountScreen() {
     ]);
 
   const stats = [
-    { label: 'Siparişlerim', value: orders.data?.length, href: '/orders' as const },
+    { label: 'Siparişlerim', value: orderCounts.data?.['Tümü'], href: '/orders' as const },
     { label: 'Kargoda', value: activeShipments, href: '/orders' as const },
     { label: 'Adreslerim', value: addresses.data?.length, href: '/addresses' as const },
   ];

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
-import { useOrders } from '@/api/queries';
+import { useOrderCounts, useOrders } from '@/api/queries';
 import type { Order } from '@/api/types';
 import { ProductImage } from '@/components/product/ProductImage';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -16,6 +16,7 @@ import { withOffer } from '@/lib/offers';
 import { spacing, useTheme } from '@/theme';
 
 type Filter = 'all' | 'active' | 'delivered';
+const STATUS_PARAM: Record<Filter, string | undefined> = { all: undefined, active: 'Devam Eden', delivered: 'Teslim Edildi' };
 
 function OrderCard({ order }: { order: Order }) {
   const { addMany } = useCart();
@@ -84,22 +85,20 @@ function OrderCard({ order }: { order: Order }) {
 
 function Content() {
   const { colors } = useTheme();
-  const orders = useOrders();
   const [filter, setFilter] = useState<Filter>('all');
-  const list = useMemo(
-    () => (orders.data ?? []).filter((o) => filter === 'all' || (filter === 'delivered' ? o.status === 'Teslim Edildi' : o.status === 'Hazırlanıyor' || o.status === 'Kargoda')),
-    [orders.data, filter],
-  );
-  const all = orders.data ?? [];
+  // durum filtresi ve sayfalama sunucuda; kaydırdıkça sonraki sayfa
+  const orders = useOrders(STATUS_PARAM[filter]);
+  const counts = useOrderCounts().data ?? {};
+  const list = useMemo(() => orders.data?.pages.flatMap((p) => p.items) ?? [], [orders.data]);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.surface }}>
       <Header title="Sipariş Geçmişi" />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.page, paddingVertical: spacing.md }}>
-          <Chip label={`Tümü (${all.length})`} selected={filter === 'all'} onPress={() => setFilter('all')} />
-          <Chip label="Devam Eden" selected={filter === 'active'} onPress={() => setFilter('active')} />
-          <Chip label="Teslim Edildi" selected={filter === 'delivered'} onPress={() => setFilter('delivered')} />
+          <Chip label={`Tümü (${counts['Tümü'] ?? 0})`} selected={filter === 'all'} onPress={() => setFilter('all')} />
+          <Chip label={`Devam Eden (${counts['Devam Eden'] ?? 0})`} selected={filter === 'active'} onPress={() => setFilter('active')} />
+          <Chip label={`Teslim Edildi (${counts['Teslim Edildi'] ?? 0})`} selected={filter === 'delivered'} onPress={() => setFilter('delivered')} />
         </ScrollView>
       </View>
       {orders.isLoading ? (
@@ -111,7 +110,12 @@ function Content() {
           data={list}
           keyExtractor={(o) => o.orderNo}
           contentContainerStyle={{ paddingHorizontal: spacing.page, paddingBottom: spacing.section, gap: spacing.md, flexGrow: 1 }}
-          refreshControl={<RefreshControl refreshing={orders.isRefetching} onRefresh={() => void orders.refetch()} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={orders.isRefetching && !orders.isFetchingNextPage} onRefresh={() => void orders.refetch()} tintColor={colors.primary} />}
+          onEndReachedThreshold={0.5}
+          onEndReached={() => {
+            if (orders.hasNextPage && !orders.isFetchingNextPage) void orders.fetchNextPage();
+          }}
+          ListFooterComponent={orders.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={{ paddingVertical: spacing.lg }} /> : undefined}
           ListEmptyComponent={<EmptyState icon="inventory-2" title="Sipariş bulunamadı" description={filter === 'all' ? 'Henüz sipariş vermediniz.' : 'Bu filtreye uyan sipariş yok.'} actionLabel="Alışverişe Başla" onAction={() => router.dismissTo('/')} />}
           renderItem={({ item }) => <OrderCard order={item} />}
         />

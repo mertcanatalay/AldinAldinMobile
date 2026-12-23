@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useProducts } from '@/api/queries';
+import { useCatalogCount, useFacets } from '@/api/queries';
 import { Button, Chip, Divider, Icon, IconButton, Text } from '@/components/ui';
-import { applyFilters, emptyFilters, PRICE_LABELS, SORT_LABELS, useFilterStore, type Filters, type PriceRange, type SortKey } from '@/store/filters';
+import { toCatalogParams, emptyFilters, PRICE_LABELS, SORT_LABELS, useFilterStore, type Filters, type PriceRange, type SortKey } from '@/store/filters';
 import { radius, spacing, useTheme } from '@/theme';
 
 /** Tasarım: filtrele_ve_s_rala (alttan açılan sayfa) */
@@ -14,10 +14,16 @@ export default function FilterScreen() {
   const { category, search, filters, setFilters } = useFilterStore();
   const [draft, setDraft] = useState<Filters>(filters);
 
-  // Önizleme sayısı ve markalar mevcut kategori / arama sonuçlarından
-  const products = useProducts({ category: category === 'Tümü' ? undefined : category, search: search.trim() || undefined });
-  const brands = useMemo(() => [...new Set((products.data ?? []).map((p) => p.brand))].sort((a, b) => a.localeCompare(b, 'tr')), [products.data]);
-  const count = applyFilters(products.data ?? [], draft).length;
+  // markalar ve önizleme sayısı sunucudan: mevcut kategori / arama kapsamında
+  const scope = { category: category === 'Tümü' ? undefined : category, search: search.trim() || undefined };
+  const facets = useFacets(scope);
+  const brands = useMemo(() => {
+    const names = (facets.data?.brands ?? []).map((b) => b.name);
+    // seçili marka bu kapsamda kalmasa da listede kalır (kaldırılabilsin)
+    return [...names, ...draft.brands.filter((b) => !names.includes(b))];
+  }, [facets.data, draft.brands]);
+  const countQuery = useCatalogCount(toCatalogParams(category, search, draft));
+  const count = countQuery.data;
 
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -89,7 +95,7 @@ export default function FilterScreen() {
 
       <View style={{ padding: spacing.page, paddingBottom: Math.max(insets.bottom, spacing.md), borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.outlineVariant, backgroundColor: colors.surfaceContainerLowest }}>
         <Button
-          title={`Ürünleri Göster (${count})`}
+          title={count === undefined ? 'Ürünleri Göster' : `Ürünleri Göster (${count})`}
           onPress={() => {
             setFilters(draft);
             router.back();

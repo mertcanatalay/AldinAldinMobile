@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
-import { useCategories, useProducts } from '@/api/queries';
+import { useCatalog, useCategories, useFacets } from '@/api/queries';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Card, EmptyState, Icon, IconButton, Loading, Screen, Text } from '@/components/ui';
 import { categoryIcon } from '@/lib/categoryIcons';
@@ -15,10 +15,14 @@ export default function SubcategoriesScreen() {
   const categories = useCategories();
   const category = categories.data?.find((c) => c.id === id);
   const children = useMemo(() => (categories.data ?? []).filter((c) => c.parentId === id), [categories.data, id]);
-  const products = useProducts(category ? { category: category.name } : {});
+  const facets = useFacets(category ? { category: category.name } : {});
+  // yatay "Öne Çıkan" şeridi: yalnızca ilk 8 ürün
+  const products = useCatalog(category ? { category: category.name, pageSize: 8 } : { pageSize: 8 });
+  const featured = products.data?.pages[0]?.items ?? [];
   const setCategory = useFilterStore((s) => s.setCategory);
 
-  const count = (name: string) => (name === category?.name ? products.data?.length ?? 0 : (products.data ?? []).filter((p) => p.subCategory === name).length);
+  const count = (name: string) =>
+    name === category?.name ? (facets.data?.total ?? 0) : (facets.data?.subCategories.find((s) => s.name === name)?.count ?? 0);
   const openListing = (name: string) => {
     setCategory(name);
     router.dismissTo('/');
@@ -70,7 +74,7 @@ export default function SubcategoriesScreen() {
       ) : (
         <FlatList
           horizontal
-          data={(products.data ?? []).slice(0, 8)}
+          data={featured}
           keyExtractor={(p) => p.id}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: spacing.md }}

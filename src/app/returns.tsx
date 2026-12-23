@@ -5,7 +5,7 @@ import { useReturns } from '@/api/queries';
 import type { ReturnStatus } from '@/api/types';
 import { ProductImage } from '@/components/product/ProductImage';
 import { RequireAuth } from '@/components/RequireAuth';
-import { Badge, Card, EmptyState, ErrorState, Loading, Screen, Text } from '@/components/ui';
+import { Button, Badge, Card, EmptyState, ErrorState, Loading, Screen, Text } from '@/components/ui';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { spacing, useTheme } from '@/theme';
 
@@ -25,7 +25,9 @@ function Content() {
   if (returns.isError)
     return <Screen header={{ title: 'İadelerim' }}><ErrorState message={errorMessage(returns.error)} onRetry={() => void returns.refetch()} /></Screen>;
 
-  const list = [...(returns.data ?? [])].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  // sunucudan en yeni önce, sayfa sayfa
+  const list = returns.data?.pages.flatMap((p) => p.items) ?? [];
+  const total = returns.data?.pages[0]?.total ?? 0;
 
   return (
     <Screen
@@ -58,6 +60,15 @@ function Content() {
             <Text variant="bodySm" color="onSurfaceVariant">{STATUS[r.status]?.hint}</Text>
           </Card>
         ))
+      )}
+      {returns.hasNextPage && (
+        <Button
+          title={`Daha Fazla Göster (${total - list.length})`}
+          variant="outline"
+          size="md"
+          loading={returns.isFetchingNextPage}
+          onPress={() => void returns.fetchNextPage()}
+        />
       )}
     </Screen>
   );

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { errorMessage } from '@/api/client';
-import { useCategories, useProducts } from '@/api/queries';
+import { useCategories, useFacets } from '@/api/queries';
 import { Card, Chip, ErrorState, Icon, IconButton, Loading, Screen, Text } from '@/components/ui';
 import { categoryIcon } from '@/lib/categoryIcons';
 import { useFilterStore } from '@/store/filters';
@@ -11,14 +11,14 @@ import { radius, spacing, useTheme } from '@/theme';
 export default function CategoriesScreen() {
   const { colors } = useTheme();
   const categories = useCategories();
-  const products = useProducts();
+  const facets = useFacets();
   const setCategory = useFilterStore((s) => s.setCategory);
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const p of products.data ?? []) m.set(p.category, (m.get(p.category) ?? 0) + 1);
+    for (const c of facets.data?.categories ?? []) m.set(c.name, c.count);
     return m;
-  }, [products.data]);
+  }, [facets.data]);
 
   const all = categories.data ?? [];
   const top = all.filter((c) => !c.parentId);
@@ -32,7 +32,7 @@ export default function CategoriesScreen() {
     <Screen
       inTabs
       header={{ title: 'Kategoriler', back: false, right: <IconButton icon="search" accessibilityLabel="Ara" onPress={() => router.navigate('/')} /> }}
-      refreshControl={<RefreshControl refreshing={categories.isRefetching} onRefresh={() => void Promise.all([categories.refetch(), products.refetch()])} tintColor={colors.primary} />}
+      refreshControl={<RefreshControl refreshing={categories.isRefetching} onRefresh={() => void Promise.all([categories.refetch(), facets.refetch()])} tintColor={colors.primary} />}
     >
       {categories.isLoading ? (
         <Loading />
