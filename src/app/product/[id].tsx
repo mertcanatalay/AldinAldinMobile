@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { errorMessage } from '@/api/client';
 import { useProduct, useReviews } from '@/api/queries';
 import { FavoriteButton } from '@/components/product/FavoriteButton';
-import { ProductImage } from '@/components/product/ProductImage';
+import { ProductGallery } from '@/components/product/ProductGallery';
 import { Badge, Button, Card, Divider, EmptyState, ErrorState, Icon, IconButton, Loading, QuantityStepper, Text } from '@/components/ui';
 import { formatDate, formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
@@ -46,7 +46,7 @@ export default function ProductDetailScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
         {/* Görsel + üst butonlar */}
         <View>
-          <ProductImage uri={p.image} rounded={0} style={{ width: '100%', aspectRatio: 1 }} accessibilityLabel={p.name} />
+          <ProductGallery images={p.images?.length ? p.images : [p.image]} accessibilityLabel={p.name} />
           <View style={{ position: 'absolute', top: insets.top + spacing.sm, left: spacing.page, right: spacing.page, flexDirection: 'row', justifyContent: 'space-between' }}>
             <IconButton icon="arrow-back" accessibilityLabel="Geri" onPress={() => router.back()} />
             <FavoriteButton product={p} size={40} />

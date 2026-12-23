@@ -38,7 +38,10 @@ export interface Product {
   oldPrice?: number | null;
   rating: number;
   reviewCount: number;
+  /** Kapak görseli */
   image: string;
+  /** Tüm görseller, ilki kapak (en fazla 3) */
+  images?: string[];
   stock: number;
   status: ProductStatus;
   freeShipping: boolean;
