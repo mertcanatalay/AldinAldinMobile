@@ -1,3 +1,4 @@
+import { BrandMark } from '@/components/BrandMark';
 import { router } from 'expo-router';
 import { useDeferredValue, useMemo } from 'react';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -5,10 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { errorMessage } from '@/api/client';
 import { useCategories, useProducts } from '@/api/queries';
 import { ProductCard } from '@/components/product/ProductCard';
-import { Chip, EmptyState, ErrorState, Icon, IconButton, Input, Loading, Text } from '@/components/ui';
+import { Chip, EmptyState, ErrorState, IconButton, Input, Loading, Text } from '@/components/ui';
 import { useCartCount } from '@/store/useCart';
 import { activeFilterCount, applyFilters, useFilterStore } from '@/store/filters';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 
 export default function DiscoverScreen() {
   const { colors } = useTheme();
@@ -29,9 +30,7 @@ export default function DiscoverScreen() {
       <View style={{ paddingHorizontal: spacing.page, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth * 2, borderBottomColor: colors.outlineVariant }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <View style={{ width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="shopping-bag" color="onPrimary" />
-            </View>
+            <BrandMark size={40} />
             <Text variant="titleLg">AldinAldin</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.sm }}>

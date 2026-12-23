@@ -1,8 +1,9 @@
+import { BrandMark } from '@/components/BrandMark';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Icon, IconButton, Text } from '@/components/ui';
+import { IconButton, Text } from '@/components/ui';
 import { radius, spacing, useTheme } from '@/theme';
 
 interface Props {
@@ -27,9 +28,7 @@ export function AuthLayout({ title, description, children, footer, headerRight, 
           </View>
 
           <View style={{ alignItems: 'center', gap: spacing.sm }}>
-            <View style={{ width: 56, height: 56, borderRadius: radius.lg, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="shopping-bag" size={28} color="onPrimary" />
-            </View>
+            <BrandMark size={64} />
             <Text variant="titleLg">AldinAldin</Text>
           </View>
 
