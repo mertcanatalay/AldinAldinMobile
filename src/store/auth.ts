@@ -4,14 +4,14 @@ import { authApi, cartApi, userApi } from '@/api/endpoints';
 import type { User } from '@/api/types';
 import { queryClient } from '@/lib/queryClient';
 import { tokenStorage } from '@/lib/tokenStorage';
-import { useCartStore, listingIdOf } from './cart';
+import { useCartStore, lineRef } from './cart';
 
 /** Misafirken cihazda biriken sepeti alıcının sunucu sepetine ekler; başarılıysa cihaz sepeti boşalır */
 async function mergeGuestCart() {
   const { items, clear } = useCartStore.getState();
   if (items.length === 0) return;
   try {
-    const cart = await cartApi.merge(items.map((i) => ({ listingId: listingIdOf(i.product), quantity: i.quantity, color: i.color })));
+    const cart = await cartApi.merge(items.map((i) => ({ ...lineRef(i.product), quantity: i.quantity, color: i.color })));
     queryClient.setQueryData(['cart'], cart);
     clear();
   } catch {

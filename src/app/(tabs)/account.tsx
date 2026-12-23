@@ -84,6 +84,7 @@ export default function AccountScreen() {
       <Card padding={0} style={{ overflow: 'hidden' }}>
         {[
           { icon: 'inventory-2' as const, label: 'Sipariş Geçmişi', hint: activeShipments ? `${activeShipments} aktif kargo yolda` : undefined, onPress: go('/orders') },
+          { icon: 'assignment-return' as const, label: 'İadelerim', onPress: go('/returns') },
           { icon: 'location-on' as const, label: 'Kayıtlı Adreslerim', onPress: go('/addresses') },
           { icon: 'credit-card' as const, label: 'Ödeme Yöntemlerim', onPress: go('/cards') },
           { icon: 'help-outline' as const, label: 'Yardım ve Destek', onPress: () => void Linking.openURL('mailto:destek@aldinaldin.com') },

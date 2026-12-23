@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth';
-import { addressApi, cardApi, catalogApi, locationApi, orderApi, type AddressBody } from './endpoints';
+import { addressApi, cardApi, catalogApi, locationApi, orderApi, type AddressBody, returnApi } from './endpoints';
 
 export const queryKeys = {
   categories: ['categories'] as const,
@@ -11,6 +11,7 @@ export const queryKeys = {
   order: (no: string) => ['order', no] as const,
   addresses: ['addresses'] as const,
   cards: ['cards'] as const,
+  returns: ['returns'] as const,
   cities: ['cities'] as const,
   districts: (plate: number) => ['districts', plate] as const,
   cart: ['cart'] as const,
@@ -64,3 +65,5 @@ export function useDeleteAddress() {
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.addresses }),
   });
 }
+
+export const useReturns = () => useQuery({ queryKey: queryKeys.returns, queryFn: returnApi.mine, enabled: useAuthed() });

@@ -72,7 +72,10 @@ function OrderCard({ order }: { order: Order }) {
         {active ? (
           <Button title="Kargoyu Takip Et" icon="local-shipping" size="md" fullWidth={false} onPress={() => router.push(`/orders/${order.orderNo}`)} />
         ) : order.status === 'Teslim Edildi' ? (
-          <Button title="Tekrar Sipariş Ver" icon="replay" size="md" variant="outline" fullWidth={false} onPress={() => void reorder()} />
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <Button title="Değerlendir" icon="star" size="md" variant="outline" fullWidth={false} onPress={() => router.push(`/orders/${order.orderNo}`)} />
+            <Button title="Tekrar Al" icon="replay" size="md" variant="outline" fullWidth={false} onPress={() => void reorder()} />
+          </View>
         ) : null}
       </View>
     </Card>

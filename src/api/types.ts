@@ -180,3 +180,21 @@ export interface ApiError {
   message: string;
   errors?: Record<string, string[]>;
 }
+
+export type ReturnReason = 'Hasarlı ürün' | 'Yanlış ürün' | 'Beklentimi karşılamadı' | 'Beden / renk uymadı' | 'Diğer';
+export type ReturnStatus = 'Talep Alındı' | 'Onaylandı' | 'Reddedildi' | 'İade Edildi';
+
+/** API ReturnRequestDto */
+export interface ReturnRequest {
+  id: string;
+  orderNo: string;
+  productId: string;
+  productName: string;
+  image: string;
+  customerName: string;
+  reason: ReturnReason;
+  note?: string | null;
+  amount: number;
+  status: ReturnStatus;
+  createdAt: string;
+}

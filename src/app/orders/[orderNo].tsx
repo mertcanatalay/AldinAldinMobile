@@ -1,8 +1,14 @@
 import * as Clipboard from 'expo-clipboard';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { RefreshControl, View } from 'react-native';
+import { useQueries } from '@tanstack/react-query';
 import { errorMessage } from '@/api/client';
-import { useOrder } from '@/api/queries';
+import { reviewApi } from '@/api/endpoints';
+import { useOrder, useReturns } from '@/api/queries';
+import type { OrderItem } from '@/api/types';
+import { ReviewSheet } from '@/components/order/ReviewSheet';
+import { RETURN_DAYS, ReturnSheet } from '@/components/order/ReturnSheet';
 import { ProductImage } from '@/components/product/ProductImage';
 import { RequireAuth } from '@/components/RequireAuth';
 import { Button, Card, ErrorState, Icon, Loading, OrderStatusBadge, Screen, SummaryRow, Text } from '@/components/ui';
@@ -16,6 +22,35 @@ function Content() {
   const { colors } = useTheme();
   const order = useOrder(orderNo);
   const o = order.data;
+  const [reviewItem, setReviewItem] = useState<OrderItem | null>(null);
+  const [reviewed, setReviewed] = useState<Set<string>>(new Set());
+  const [returnItem, setReturnItem] = useState<OrderItem | null>(null);
+  const returns = useReturns();
+  const [now] = useState(() => Date.now());
+
+  // ürünün bu siparişteki aktif (reddedilmemiş) iade talebi
+  const activeReturn = (i: OrderItem) =>
+    (returns.data ?? []).find((r) => r.orderNo === o?.orderNo && r.productId === i.productId && r.status !== 'Reddedildi');
+  // iade süresi kalemin paketinin teslim tarihinden sayılır
+  const canStillReturn = (i: OrderItem) => {
+    const delivered = o?.shipments?.find((sh) => sh.items.some((x) => x.listingId === i.listingId))?.deliveredAt ?? o?.deliveredAt;
+    return !delivered || now - new Date(delivered).getTime() <= RETURN_DAYS * 24 * 60 * 60 * 1000;
+  };
+
+  // çok satıcılı siparişte paketler ayrı teslim edilir: kalem bazında bakılır
+  const isDelivered = (i: OrderItem) => (i.status ?? o?.status) === 'Teslim Edildi';
+  const deliveredIds = [...new Set((o?.items ?? []).filter(isDelivered).map((i) => i.productId))];
+  const eligibility = useQueries({
+    queries: deliveredIds.map((id) => ({
+      queryKey: ['review-eligibility', id],
+      queryFn: () => reviewApi.eligibility(id),
+    })),
+  });
+  // productId -> yazabilir mi (undefined: yükleniyor)
+  const canReview = (productId: string) => {
+    if (reviewed.has(productId)) return false;
+    return eligibility[deliveredIds.indexOf(productId)]?.data?.canReview;
+  };
 
   if (order.isLoading) return <Screen header={{ title: 'Kargo Takibi' }}><Loading /></Screen>;
   if (!o) return <Screen header={{ title: 'Kargo Takibi' }}><ErrorState message={errorMessage(order.error)} onRetry={() => void order.refetch()} /></Screen>;
@@ -112,14 +147,54 @@ function Content() {
       <Card style={{ gap: spacing.md }}>
         <Text variant="titleMd">Ürünler</Text>
         {o.items.map((i) => (
-          <View key={i.listingId ?? i.productId} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <ProductImage uri={i.image} style={{ width: 48, height: 48 }} />
-            <Text variant="bodyMd" numberOfLines={2} style={{ flex: 1 }}>{i.name} × {i.quantity}</Text>
-            <Text variant="titleSm" tabular>{formatPrice(i.unitPrice * i.quantity)}</Text>
+          <View key={i.listingId ?? i.productId} style={{ gap: spacing.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+              <ProductImage uri={i.image} style={{ width: 48, height: 48 }} />
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyMd" numberOfLines={2}>{i.name} × {i.quantity}</Text>
+                {!!i.sellerName && <Text variant="bodySm" color="onSurfaceVariant">Satıcı: {i.sellerName}</Text>}
+              </View>
+              <Text variant="titleSm" tabular>{formatPrice(i.unitPrice * i.quantity)}</Text>
+            </View>
+            {isDelivered(i) && (
+              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+                <View style={{ flex: 1 }}>
+                  {canReview(i.productId) === false ? (
+                    <Button title="Değerlendirildi" icon="check" size="md" variant="outline" disabled />
+                  ) : (
+                    <Button
+                      title="Değerlendir"
+                      icon="star"
+                      size="md"
+                      variant="outline"
+                      loading={canReview(i.productId) === undefined}
+                      onPress={() => setReviewItem(i)}
+                    />
+                  )}
+                </View>
+                <View style={{ flex: 1 }}>
+                  {activeReturn(i) ? (
+                    <Button title={`İade: ${activeReturn(i)!.status}`} icon="assignment-return" size="md" variant="ghost" onPress={() => router.push('/returns')} />
+                  ) : canStillReturn(i) ? (
+                    <Button title="İade Talebi" icon="assignment-return" size="md" variant="outline" loading={returns.isLoading} onPress={() => setReturnItem(i)} />
+                  ) : (
+                    <Button title="İade süresi doldu" size="md" variant="ghost" disabled />
+                  )}
+                </View>
+              </View>
+            )}
           </View>
         ))}
         <SummaryRow label="Toplam" value={formatPrice(o.total)} strong />
       </Card>
+
+      <ReturnSheet orderNo={o.orderNo} item={returnItem} onClose={() => setReturnItem(null)} />
+
+      <ReviewSheet
+        item={reviewItem}
+        onClose={() => setReviewItem(null)}
+        onReviewed={(id) => setReviewed((prev) => new Set(prev).add(id))}
+      />
     </Screen>
   );
 }

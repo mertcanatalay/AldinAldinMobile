@@ -24,6 +24,8 @@ interface CartState {
 
 /** Sepet satırının teklif kimliği (eski verilerde teklif yoksa ürün) */
 export const listingIdOf = (p: Pick<Product, 'id' | 'listingId'>) => p.listingId ?? p.id;
+/** API'ye gönderilecek satır kimliği: teklif biliniyorsa listingId, değilse productId */
+export const lineRef = (p: Pick<Product, 'id' | 'listingId'>) => (p.listingId ? { listingId: p.listingId } : { productId: p.id });
 export const cartKey = (p: Pick<Product, 'id' | 'listingId'>, color?: string | null) => `${listingIdOf(p)}:${color ?? ''}`;
 
 export const useCartStore = create<CartState>()(

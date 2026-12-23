@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/client';
 import { queryKeys } from '@/api/queries';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from './auth';
-import { cartKey, listingIdOf, useCartStore, type CartItem } from './cart';
+import { cartKey, lineRef, listingIdOf, useCartStore, type CartItem } from './cart';
 
 export const toCartItems = (cart?: ServerCart): CartItem[] =>
   (cart?.items ?? []).map(({ product, color, quantity }) => ({
@@ -46,11 +46,11 @@ export function useCart() {
     items,
     loading: isServer && server.isLoading,
     add: (product: CartItem['product'], quantity = 1, color?: string) =>
-      isServer ? run(() => cartApi.add({ listingId: listingIdOf(product), quantity, color })) : (local.add(product, quantity, color), Promise.resolve()),
+      isServer ? run(() => cartApi.add({ ...lineRef(product), quantity, color })) : (local.add(product, quantity, color), Promise.resolve()),
     /** Birden çok ürün (ör. "tekrar sipariş ver"): sunucuda tek istekte birleştirilir */
     addMany: (lines: { product: CartItem['product']; quantity: number; color?: string }[]) =>
       isServer
-        ? run(() => cartApi.merge(lines.map((l): CartLine => ({ listingId: listingIdOf(l.product), quantity: l.quantity, color: l.color }))))
+        ? run(() => cartApi.merge(lines.map((l): CartLine => ({ ...lineRef(l.product), quantity: l.quantity, color: l.color }))))
         : (lines.forEach((l) => local.add(l.product, l.quantity, l.color)), Promise.resolve()),
     setQuantity: (key: string, quantity: number) => {
       const item = find(key);

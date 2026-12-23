@@ -1,6 +1,6 @@
 import { api } from './client';
 import type {
-  Address, AuthResponse, Category, City, District, Order, Product, Review, SavedCard, ShippingOption, User,
+  Address, AuthResponse, Category, City, District, Order, Product, ReturnReason, ReturnRequest, Review, SavedCard, ShippingOption, User,
 } from './types';
 
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
@@ -30,9 +30,13 @@ export interface ServerCart {
   subTotal: number;
   standardShippingFee: number;
 }
-/** Sepet satırı satıcı teklifine bağlıdır (aynı ürün farklı satıcılardan ayrı satırdır) */
+/**
+ * Sepet satırı satıcı teklifine bağlıdır (aynı ürün farklı satıcılardan ayrı satırdır).
+ * Teklif bilinmiyorsa (ör. favoriler) yalnızca productId gönderilir; API öne çıkan teklifi seçer.
+ */
 export interface CartLine {
-  listingId: string;
+  listingId?: string;
+  productId?: string;
   quantity: number;
   color?: string;
 }
@@ -49,8 +53,24 @@ export const cartApi = {
 export interface CreateOrderBody {
   addressId: string;
   shipping: ShippingOption;
-  items: { listingId: string; quantity: number; color?: string }[];
+  items: { listingId?: string; productId?: string; quantity: number; color?: string }[];
 }
+
+/** Değerlendirme: yalnızca teslim alınmış ürüne, ürün başına bir kez */
+export const reviewApi = {
+  create: (productId: string, rating: number, comment: string) =>
+    data(api.post<Review>(`/products/${productId}/reviews`, { rating, comment })),
+  /** Bu ürüne yorum yazılabilir mi (yazılamıyorsa nedeni) */
+  eligibility: (productId: string) =>
+    data(api.get<{ canReview: boolean; reason?: string | null }>(`/products/${productId}/reviews/eligibility`)),
+};
+
+/** İade: teslim alınmış ürün için, teslimattan sonra 14 gün içinde; ürün başına bir aktif talep */
+export const returnApi = {
+  mine: () => data(api.get<ReturnRequest[]>('/returns/me')),
+  create: (body: { orderNo: string; productId: string; listingId?: string; reason: ReturnReason; note?: string }) =>
+    data(api.post<ReturnRequest>('/returns', body)),
+};
 
 export const orderApi = {
   mine: () => data(api.get<Order[]>('/orders/me')),
