@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { setSessionExpiredHandler } from '@/api/client';
-import { authApi, cartApi, userApi } from '@/api/endpoints';
+import { authApi, cartApi, favoriteApi, userApi } from '@/api/endpoints';
 import type { User } from '@/api/types';
 import { queryClient } from '@/lib/queryClient';
 import { tokenStorage } from '@/lib/tokenStorage';
 import { useCartStore, lineRef } from './cart';
+import { useFavoritesStore } from './favorites';
 
 /** Misafirken cihazda biriken sepeti alıcının sunucu sepetine ekler; başarılıysa cihaz sepeti boşalır */
 async function mergeGuestCart() {
@@ -16,6 +17,19 @@ async function mergeGuestCart() {
     clear();
   } catch {
     // sunucuya ulaşılamazsa cihaz sepeti korunur, sonraki girişte tekrar denenir
+  }
+}
+
+/** Misafirken cihazda tutulan favorileri hesaba aktarır; başarılıysa cihaz listesi boşalır */
+async function mergeGuestFavorites() {
+  const { items, clear } = useFavoritesStore.getState();
+  if (items.length === 0) return;
+  try {
+    const list = await favoriteApi.merge(items.map((i) => i.id));
+    queryClient.setQueryData(['favorites'], list);
+    clear();
+  } catch {
+    // sunucuya ulaşılamazsa cihaz listesi korunur, sonraki girişte tekrar denenir
   }
 }
 
@@ -60,6 +74,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (res.user.role !== 'buyer') throw new Error(BUYER_ONLY_MESSAGE);
     await tokenStorage.save(res.token, res.refreshToken);
     await mergeGuestCart();
+    await mergeGuestFavorites();
     set({ user: res.user, status: 'authenticated' });
     return res.user;
   },
@@ -68,6 +83,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const res = await authApi.register(body);
     await tokenStorage.save(res.token, res.refreshToken);
     await mergeGuestCart();
+    await mergeGuestFavorites();
     set({ user: res.user, status: 'authenticated' });
     return res.user;
   },
@@ -78,6 +94,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     queryClient.removeQueries({ queryKey: ['addresses'] });
     queryClient.removeQueries({ queryKey: ['cards'] });
     queryClient.removeQueries({ queryKey: ['cart'] });
+    queryClient.removeQueries({ queryKey: ['favorites'] });
     set({ user: null, status: 'guest' });
   },
 }));

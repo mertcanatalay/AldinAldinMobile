@@ -1,18 +1,18 @@
 import { router } from 'expo-router';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { FavoriteButton } from '@/components/product/FavoriteButton';
 import { ProductImage } from '@/components/product/ProductImage';
-import { Button, Card, EmptyState, Header, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Header, Loading, Text } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { toast } from '@/lib/toast';
 import { useCart } from '@/store/useCart';
-import { useFavoritesStore } from '@/store/favorites';
+import { useFavorites } from '@/store/useFavorites';
 import { spacing, useTheme } from '@/theme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FavoritesScreen() {
   const { colors } = useTheme();
-  const items = useFavoritesStore((s) => s.items);
+  const { items, loading, refetch, refreshing } = useFavorites();
   const { add } = useCart();
 
   return (
@@ -21,10 +21,11 @@ export default function FavoritesScreen() {
       <FlatList
         data={items}
         keyExtractor={(p) => p.id}
+        refreshControl={refetch ? <RefreshControl refreshing={refreshing} onRefresh={refetch} tintColor={colors.primary} /> : undefined}
         contentContainerStyle={{ padding: spacing.page, gap: spacing.md, paddingBottom: 100, flexGrow: 1 }}
-        ListEmptyComponent={
+        ListEmptyComponent={loading ? <Loading /> : (
           <EmptyState icon="favorite-border" title="Favori ürününüz yok" description="Beğendiğiniz ürünlerdeki kalp simgesine dokunarak buraya ekleyebilirsiniz." actionLabel="Ürünleri Keşfet" onAction={() => router.navigate('/')} />
-        }
+        )}
         renderItem={({ item }) => (
           <Card style={{ flexDirection: 'row', gap: spacing.md }}>
             <Pressable onPress={() => router.push(`/product/${item.id}`)}>

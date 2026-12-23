@@ -1,16 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet } from 'react-native';
-import type { Product } from '@/api/types';
 import { Icon } from '@/components/ui';
-import { useFavoritesStore, useIsFavorite } from '@/store/favorites';
+import type { FavProduct } from '@/store/favorites';
+import { useFavorites } from '@/store/useFavorites';
 import { radius, useTheme } from '@/theme';
-
-type FavProduct = Pick<Product, 'id' | 'name' | 'price' | 'image' | 'stock' | 'freeShipping'>;
 
 export function FavoriteButton({ product, size = 32 }: { product: FavProduct; size?: number }) {
   const { colors } = useTheme();
-  const active = useIsFavorite(product.id);
-  const toggle = useFavoritesStore((s) => s.toggle);
+  const { isFavorite, toggle } = useFavorites();
+  const active = isFavorite(product.id);
   return (
     <Pressable
       accessibilityRole="button"

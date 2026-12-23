@@ -41,6 +41,15 @@ export interface CartLine {
   color?: string;
 }
 
+/** Alıcının favorileri (hesaba bağlı; web ile ortak). Ürünler güncel fiyat/stokla gelir. */
+export const favoriteApi = {
+  list: () => data(api.get<Product[]>('/favorites')),
+  add: (productId: string) => api.post(`/favorites/${productId}`).then(() => undefined),
+  remove: (productId: string) => api.delete(`/favorites/${productId}`).then(() => undefined),
+  /** Girişte cihazdaki favorileri hesaba aktarır, güncel listeyi döner */
+  merge: (productIds: string[]) => data(api.post<Product[]>('/favorites/merge', { productIds })),
+};
+
 export const cartApi = {
   get: () => data(api.get<ServerCart>('/cart')),
   add: (line: CartLine) => data(api.post<ServerCart>('/cart/items', line)),

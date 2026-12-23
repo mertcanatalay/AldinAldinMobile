@@ -3,15 +3,16 @@ import { persist } from 'zustand/middleware';
 import type { Product } from '@/api/types';
 import { persistStorage } from './storage';
 
-type FavProduct = Pick<Product, 'id' | 'name' | 'price' | 'image' | 'stock' | 'freeShipping'>;
+export type FavProduct = Pick<Product, 'id' | 'name' | 'price' | 'image' | 'stock' | 'freeShipping'>;
 
 interface FavoritesState {
   items: FavProduct[];
   toggle: (p: FavProduct) => void;
   remove: (id: string) => void;
+  clear: () => void;
 }
 
-// Web UI'daki gibi cihazda tutulur (API'de favori uç noktası yok)
+// Misafir favorileri cihazda tutulur; girişte hesaba aktarılır (bkz. useFavorites)
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
     (set) => ({
@@ -23,9 +24,9 @@ export const useFavoritesStore = create<FavoritesState>()(
             : [{ id: p.id, name: p.name, price: p.price, image: p.image, stock: p.stock, freeShipping: p.freeShipping }, ...s.items],
         })),
       remove: (id) => set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
+      clear: () => set({ items: [] }),
     }),
     { name: 'aldinaldin-favorites', storage: persistStorage },
   ),
 );
 
-export const useIsFavorite = (id: string) => useFavoritesStore((s) => s.items.some((i) => i.id === id));
