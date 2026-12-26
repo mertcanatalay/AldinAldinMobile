@@ -1,51 +1,51 @@
 # AldinAldin Mobile
 
-The iOS / Android app of the AldinAldin marketplace, for **buyers** only (the seller panel is on the web: [AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)). Its backend is [AldinAldinAPI](https://github.com/mertcanatalay/AldinAldinAPI). The account, cart and favorites are shared with the web app.
+AldinAldin pazaryerinin iOS / Android uygulaması, yalnızca **alıcılar** için (satıcı paneli web'de: [AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)). Backend'i [AldinAldinAPI](https://github.com/mertcanatalay/AldinAldinAPI). Hesap, sepet ve favoriler web uygulamasıyla ortaktır.
 
 Expo 58 · React Native 0.88 · expo-router · TanStack Query · zustand · react-hook-form + zod · SignalR · expo-secure-store
 
 ```bash
 npm install
-npx expo start        # Expo Go, iOS simulator or Android emulator
+npx expo start        # Expo Go, iOS simülatörü veya Android emülatörü
 npm run typecheck     # tsc --noEmit
 npm run lint          # expo lint
 ```
 
-## API address
+## API adresi
 
-Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL`. On a phone or emulator, `localhost` doesn't point to your computer:
+`.env.example` dosyasını `.env` olarak kopyalayıp `EXPO_PUBLIC_API_URL` değerini girin. Telefonda ya da emülatörde `localhost` bilgisayarınızı göstermez:
 
-| Device | Address |
+| Cihaz | Adres |
 | --- | --- |
-| iOS simulator | `http://localhost:5084/api` |
-| Android emulator | `http://10.0.2.2:5084/api` |
-| Real device (Expo Go) | `http://<your-computer's-local-IP>:5084/api` |
+| iOS simülatörü | `http://localhost:5084/api` |
+| Android emülatörü | `http://10.0.2.2:5084/api` |
+| Gerçek cihaz (Expo Go) | `http://<bilgisayarın-yerel-IP'si>:5084/api` |
 
-## Folder structure
+## Klasör yapısı
 
 ```
 src/
-├── app/                 Screens (expo-router, file-based routing)
-│   ├── (tabs)/          Home (catalog), categories, favorites, cart, account
-│   ├── product/[id]     Product detail, reviews
-│   ├── category/[id]    Category products
-│   ├── orders/          Orders (tabs + counts), order detail, cargo tracking, return request
-│   ├── returns.tsx      My returns
-│   ├── filter.tsx       Catalog filters
+├── app/                 Ekranlar (expo-router, dosya tabanlı yönlendirme)
+│   ├── (tabs)/          Ana sayfa (katalog), kategoriler, favoriler, sepet, hesabım
+│   ├── product/[id]     Ürün detayı, yorumlar
+│   ├── category/[id]    Kategori ürünleri
+│   ├── orders/          Siparişler (sekmeler + sayılar), sipariş detayı, kargo takibi, iade talebi
+│   ├── returns.tsx      İadelerim
+│   ├── filter.tsx       Katalog filtreleri
 │   └── checkout, addresses, cards, login, register, forgot-password, order-success
-├── api/                 client (axios + token), endpoints, queries (TanStack Query hooks), types
-├── store/               zustand: auth, cart, favorites (guest), filters; useCart / useFavorites
+├── api/                 client (axios + token), endpoints, queries (TanStack Query hook'ları), types
+├── store/               zustand: auth, cart, favorites (misafir), filters; useCart / useFavorites
 ├── components/          ui/ (Button, Card…), product/, order/, AuthLayout, RequireAuth
 ├── hooks/, lib/, theme/
 ```
 
-## Data management
+## Veri yönetimi
 
-- **Server data** is held by TanStack Query (`src/api/queries.ts`).
-  - Lists are paged with `useInfiniteQuery` and load more as you scroll: catalog, reviews, orders, returns, favorites.
-  - Small counts, such as the account screen's order counts, are fetched with `pageSize=1`.
-- **Local state** is held by zustand. The token is stored in expo-secure-store.
-- **Favorites**
-  - Logged-in buyer: favorites are kept on the account, and the hearts use the Id list (`['favorites','ids']`).
-  - Guest: favorites are kept on the device and moved to the account on login.
-- **Cart**: the guest cart is merged into the account on login.
+- **Sunucu verisi** TanStack Query ile tutulur (`src/api/queries.ts`).
+  - Listeler `useInfiniteQuery` ile sayfalanır ve kaydırdıkça yüklenir: katalog, yorumlar, siparişler, iadeler, favoriler.
+  - Hesabım ekranındaki sipariş sayıları gibi küçük sayılar `pageSize=1` ile çekilir.
+- **Yerel durum** zustand ile tutulur. Token expo-secure-store'da saklanır.
+- **Favoriler**
+  - Giriş yapmış alıcı: favoriler hesapta tutulur, kalpler Id listesini kullanır (`['favorites','ids']`).
+  - Misafir: favoriler cihazda tutulur ve girişte hesaba aktarılır.
+- **Sepet**: misafir sepeti girişte hesaba birleştirilir.
